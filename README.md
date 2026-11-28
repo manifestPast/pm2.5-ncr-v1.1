@@ -1,4 +1,4 @@
-# pm25-ncr (preliminary skeleton)
+# pm25-ncr (preliminary)
 
     pip install -e .
     python examples/make_dummy_stations.py                  # DUMMY ground data, remove once DENR-EMB arrives
