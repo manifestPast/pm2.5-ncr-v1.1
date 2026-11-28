@@ -1,0 +1,51 @@
+# Baseline: ERA5-Land + MAIAC AOD, XGBoost vs Random Forest.
+experiment: exp01
+seed: 42
+label: "DUMMY GROUND DATA / SYNTHETIC PREDICTORS - pipeline demo only"   # printed on map titles
+backend: synthetic            # synthetic = offline demo | gee = real Earth Engine
+gee: {project: YOUR-GEE-PROJECT}
+
+paths:
+  root: ./runs                # Colab: /content/drive/MyDrive/pm25-ncr/runs
+  raw_stations: ./data/raw/dummy_denr_emb.csv
+  table_format: parquet       # parquet | pickle
+
+period: {start: "2019-01-01", end: "2019-12-31"}
+
+stations:
+  columns: {point_id: station, lon: longitude, lat: latitude, time: datetime, pm25: pm25}
+  time_is_utc: false          # DENR-EMB timestamps assumed Manila local
+  min_valid_hours: 18
+  supplementary_months: 6
+  max_valid: 1000
+
+grid:                         # NCR at 1 km, EPSG:32651. Points are sampled directly, so no raster buffer is needed
+  bbox: [120.90, 14.35, 121.15, 14.82]
+  res_m: 1000
+  crs: "EPSG:32651"
+
+sources:
+  era5land: {day_start_utc_offset_hours: -8}     # -8 Manila day | 0 UTC day (ablation)
+  maiac: {}
+
+stages: [clean_stations, extract, align, features, train, evaluate, map]
+
+features:
+  lags: {cols: [temp_c, rh, precip_mm, wind_speed, aod], days: [1]}
+  rolling: {precip_mm: 3}
+  calendar: true
+  use_coords: false
+  exclude: []                 # substrings to drop for ablations, e.g. ["aod"]
+
+models:
+  xgb: {n_estimators: 300, max_depth: 4, learning_rate: 0.05, subsample: 0.8}
+  rf: {n_estimators: 300, min_samples_leaf: 3}
+
+validation:
+  loso: true
+  blocked: {n_blocks: 4, gap_days: 2}
+  random: {n_splits: 5}
+
+map:
+  model: xgb
+  dates: ["2019-01-15", "2019-08-15"]      # one dry-season, one wet-season day

@@ -1,0 +1,19 @@
+[project]
+name = "pm25-ncr"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+  "pandas>=2.1", "numpy", "pyyaml", "pyarrow",
+  "scikit-learn>=1.4",          # RandomForest handles NaN natively from 1.4
+  "xgboost>=2.0", "earthengine-api",
+  "pyproj", "rasterio", "matplotlib",
+]
+[project.optional-dependencies]
+dev = ["pytest"]
+[project.scripts]
+pm25 = "src.core.runner:main"
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+[tool.setuptools.packages.find]
+include = ["src*"]
